@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>明天吃什么 · 美食灵签</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --gold:#f2c94c; --gold-deep:#d4a017; --paper:#fdf6e0; --ink:#5a2a12;
+    --red:#c0392b; --red-deep:#8c1f28;
+  }
+  html,body{ height:100%; }
+  body{
+    min-height:100vh; overflow-x:hidden; position:relative;
+    background:
+      radial-gradient(1100px 700px at 50% -8%, rgba(192,57,43,.55) 0%, transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, rgba(242,201,76,.12) 0%, transparent 55%),
+      linear-gradient(180deg,#3a0f0f 0%, #2a0a0a 55%, #1c0606 100%);
+    color:#fff8e7; font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  /* 暗纹 */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(242,201,76,.06) 1px, transparent 1.5px);
+    background-size:26px 26px;
+  }
+  .vignette{ position:fixed; inset:0; pointer-events:none; box-shadow:inset 0 0 180px rgba(0,0,0,.75); z-index:5; }
+
+  /* 灯笼 */
+  .lantern{ position:fixed; top:-6px; font-size:44px; z-index:2; filter:drop-shadow(0 0 18px rgba(255,120,60,.65)); transform-origin:top center; animation:sway 4.5s ease-in-out infinite; }
+  .lantern::before{ content:""; position:absolute; left:50%; top:-14px; width:1px; height:16px; background:rgba(242,201,76,.6); }
+  .lantern.l1{ left:6%; animation-delay:0s; }
+  .lantern.l2{ right:6%; font-size:36px; animation-delay:1.2s; }
+  .lantern.l3{ left:16%; font-size:28px; top:6px; animation-delay:2.1s; opacity:.85; }
+  @keyframes sway{ 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+
+  /* 漂浮食物 */
+  .floaty{ position:fixed; bottom:-90px; z-index:1; pointer-events:none; opacity:.13; animation:rise linear infinite; }
+  @keyframes rise{ to{ transform:translateY(-118vh) rotate(40deg); } }
+
+  .stage{ position:relative; z-index:10; width:100%; display:flex; flex-direction:column; align-items:center; padding:34px 16px 60px; }
+
+  /* 头部 */
+  header{ text-align:center; margin-bottom:8px; }
+  .seal-head{
+    width:58px; height:58px; margin:0 auto 10px; border-radius:12px;
+    background:linear-gradient(145deg,var(--red),var(--red-deep));
+    border:2px solid var(--gold); box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 0 0 3px rgba(242,201,76,.25);
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif; font-size:32px; color:var(--gold);
+    transform:rotate(-6deg);
+  }
+  h1{
+    font-family:"Ma Shan Zheng","STKaiti","KaiTi","STSong",serif;
+    font-size:clamp(34px,7vw,52px); letter-spacing:.12em; color:#ffe9b0;
+    text-shadow:0 3px 0 rgba(0,0,0,.25), 0 0 34px rgba(242,201,76,.35);
+  }
+  .subtitle{ margin-top:6px; font-size:14px; letter-spacing:.5em; color:rgba(255,233,176,.75); text-indent:.5em; }
+  .date-line{ margin-top:10px; font-size:12px; color:rgba(255,248,231,.55); letter-spacing:.15em; }
+
+  /* 签筒 */
+  .tube-area{ margin-top:26px; display:flex; flex-direction:column; align-items:center; }
+  .tube{ position:relative; width:170px; height:212px; }
+  .stick{
+    position:absolute; bottom:128px; width:11px; border-radius:6px 6px 0 0;
+    background:linear-gradient(180deg,#f7e0a3,#d9b26a 70%,#b98d45);
+    box-shadow:inset 0 0 3px rgba(0,0,0,.25);
+    transform:rotate(var(--r,0deg)); transform-origin:bottom center;
+  }
+  .stick::after{ content:""; position:absolute; top:5px; left:2px; right:2px; height:8px; border-radius:4px; background:rgba(192,57,43,.85); }
+  .tube.shaking .stick{ animation:stickBounce .48s ease-in-out infinite; animation-delay:var(--d,0s); }
+  @keyframes stickBounce{ 0%,100%{transform:translateY(0) rotate(var(--r))} 50%{transform:translateY(-13px) rotate(calc(var(--r) + 4deg))} }
+  .tube-body{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:150px; height:150px; border-radius:26px/20px;
+    background:linear-gradient(90deg,#7a4a1c 0%,#c8913f 28%,#e3b566 50%,#c8913f 72%,#5d3a17 100%);
+    box-shadow:0 18px 30px rgba(0,0,0,.5), inset 0 -14px 24px rgba(0,0,0,.35), inset 0 10px 18px rgba(255,235,190,.25);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .tube.shaking .tube-body{ animation:tubeShake .48s ease-in-out infinite; }
+  @keyframes tubeShake{ 0%,100%{transform:translateX(-50%) rotate(0)} 20%{transform:translateX(-50%) rotate(-6deg) translateY(-4px)} 45%{transform:translateX(-50%) rotate(5deg)} 70%{transform:translateX(-50%) rotate(-4deg) translateY(-7px)} }
+  .tube-body::before{
+    content:"食"; font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif; font-size:64px; color:#ffe9b0;
+    text-shadow:0 2px 0 rgba(0,0,0,.3);
+  }
+  .tube-body::after{
+    content:""; position:absolute; top:8px; left:10px; right:10px; height:14px; border-radius:12px;
+    background:radial-gradient(ellipse at center, rgba(60,32,8,.9) 40%, rgba(60,32,8,0) 75%);
+  }
+  .tube-rim{
+    position:absolute; top:52px; left:50%; transform:translateX(-50%);
+    width:136px; height:22px; border-radius:50%;
+    background:radial-gradient(ellipse at center, #3c2008 45%, #8a5a24 78%, #5d3a17 100%);
+    box-shadow:inset 0 3px 6px rgba(0,0,0,.7), 0 2px 0 rgba(255,235,190,.15);
+  }
+  .base-shadow{ position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); width:190px; height:22px; border-radius:50%; background:radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%); }
+
+  .fly-stick{
+    position:absolute; left:50%; bottom:150px; z-index:20; pointer-events:none;
+    font-size:30px; transform:translateX(-50%);
+    animation:flyUp .7s cubic-bezier(.3,.7,.4,1) forwards;
+    filter:drop-shadow(0 0 12px rgba(242,201,76,.8));
+  }
+  @keyframes flyUp{
+    0%{ transform:translateX(-50%) translateY(0) rotate(0) scale(.6); opacity:0; }
+    25%{ opacity:1; }
+    100%{ transform:translateX(-50%) translateY(-230px) rotate(14deg) scale(1.25); opacity:0; }
+  }
+
+  .hint{ margin-top:18px; font-size:14px; letter-spacing:.2em; color:rgba(255,233,176,.85); text-indent:.2em; min-height:20px; text-align:center; }
+
+  .draw-btn{
+    margin-top:14px; border:none; cursor:pointer; position:relative;
+    font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif; font-size:22px; letter-spacing:.18em; text-indent:.18em;
+    color:#4a1c05; padding:15px 46px; border-radius:999px;
+    background:linear-gradient(160deg,#ffe9a8,var(--gold) 45%,var(--gold-deep));
+    box-shadow:0 10px 26px rgba(212,160,23,.4), inset 0 2px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(120,70,0,.35);
+    transition:transform .18s ease, box-shadow .18s ease, filter .18s;
+  }
+  .draw-btn:hover{ transform:translateY(-2px) scale(1.04); box-shadow:0 14px 34px rgba(212,160,23,.55), inset 0 2px 0 rgba(255,255,255,.7); }
+  .draw-btn:active{ transform:scale(.97); }
+  .draw-btn:disabled{ filter:grayscale(.4) brightness(.85); cursor:wait; transform:none; }
+
+  /* 签文卡片 */
+  .card-wrap{ perspective:1400px; margin-top:30px; width:100%; display:flex; justify-content:center; }
+  .card{
+    position:relative; width:min(94vw,440px); border-radius:20px; overflow:hidden;
+    background:linear-gradient(165deg,#fffdf4 0%,var(--paper) 55%,#f7e8c3 100%);
+    color:var(--ink); border:3px solid var(--gold-deep);
+    box-shadow:0 34px 70px rgba(0,0,0,.55);
+    transform:rotateX(-92deg) scale(.75); opacity:0;
+    transform-origin:top center;
+    transition:transform .75s cubic-bezier(.2,1.35,.35,1), opacity .4s ease;
+    padding-bottom:24px;
+  }
+  .card.show{ transform:rotateX(0) scale(1); opacity:1; }
+  .card.ssr{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 0 55px rgba(242,201,76,.6), 0 34px 70px rgba(0,0,0,.55); }
+  .card-band{
+    padding:16px 18px 13px; display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(90deg,#a03024,var(--red) 50%,#a03024); color:#ffe9b0;
+  }
+  .card.ssr .card-band{ background:linear-gradient(90deg,#b8860b,#f6d76b 50%,#b8860b); color:#4a1c05; background-size:200% 100%; animation:bandShine 2.4s linear infinite; }
+  @keyframes bandShine{ 0%{background-position:0% 0} 100%{background-position:200% 0} }
+  .lvl-pill{ font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif; font-size:21px; letter-spacing:.1em; }
+  .lvl-note{ font-size:12px; letter-spacing:.25em; opacity:.85; }
+  .card-body{ padding:20px 24px 0; text-align:center; }
+  .dish-emoji{ font-size:66px; line-height:1; animation:emojiBob 2.6s ease-in-out infinite; filter:drop-shadow(0 6px 8px rgba(90,42,18,.3)); }
+  @keyframes emojiBob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+  .dish-name{
+    margin-top:8px; font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif;
+    font-size:clamp(28px,6.5vw,36px); color:#7a1f14; letter-spacing:.08em;
+  }
+  .dish-origin{ display:inline-block; margin-top:8px; font-size:12px; letter-spacing:.2em; color:#8a5a24; border:1px solid rgba(180,130,50,.55); border-radius:999px; padding:4px 12px 3px; background:rgba(242,201,76,.14); }
+
+  .sect{ margin-top:18px; text-align:left; }
+  .sect-label{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; letter-spacing:.3em; color:#a03024;
+    border-bottom:1px solid rgba(160,48,36,.35); padding-bottom:5px; margin-bottom:9px;
+  }
+  .sect-label::before{ content:""; width:8px; height:8px; background:var(--red); border-radius:2px; transform:rotate(45deg); }
+  .luck-text{
+    font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif; font-size:21px; color:#7a1f14; letter-spacing:.06em;
+    background:rgba(242,201,76,.16); border:1px dashed rgba(180,130,50,.6); border-radius:12px; padding:12px 14px; line-height:1.5;
+  }
+  .why-list{ list-style:none; }
+  .why-list li{ position:relative; font-size:14.5px; line-height:1.65; color:#6b3a1e; padding-left:16px; margin-bottom:6px; }
+  .why-list li::before{ content:""; position:absolute; left:0; top:.68em; width:6px; height:6px; border-radius:50%; background:var(--gold-deep); }
+
+  .yiji{ display:flex; gap:10px; margin-top:20px; }
+  .yiji span{ flex:1; font-size:13px; letter-spacing:.08em; border-radius:10px; padding:8px 6px; }
+  .yi{ background:rgba(192,57,43,.1); color:#a03024; border:1px solid rgba(192,57,43,.3); }
+  .ji{ background:rgba(90,42,18,.07); color:#7a5a3a; border:1px solid rgba(122,90,58,.28); }
+
+  .seal{
+    position:absolute; right:18px; bottom:16px; width:64px; height:64px; border-radius:50%;
+    border:3px double var(--red); color:var(--red); display:flex; align-items:center; justify-content:center;
+    font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif; font-size:30px; transform:rotate(-12deg); opacity:.92;
+    box-shadow:inset 0 0 10px rgba(192,57,43,.25); pointer-events:none;
+  }
+  .seal.stamped{ animation:stamp .5s .55s cubic-bezier(.2,1.5,.35,1) both; }
+  @keyframes stamp{ 0%{transform:scale(3) rotate(-32deg); opacity:0} 55%{transform:scale(.88) rotate(-10deg); opacity:1} 100%{transform:scale(1) rotate(-12deg); opacity:.92} }
+
+  /* 彩带 */
+  .confetti{ position:fixed; top:-12vh; z-index:70; pointer-events:none; animation-name:fall; animation-timing-function:linear; animation-fill-mode:forwards; }
+  @keyframes fall{ to{ transform:translateY(118vh) rotate(720deg); opacity:.85; } }
+  .flash{ position:fixed; inset:0; z-index:60; pointer-events:none; background:radial-gradient(circle at 50% 40%, rgba(255,236,170,.9), rgba(255,200,80,.35) 45%, transparent 70%); opacity:0; }
+  .flash.go{ animation:flashGo .8s ease-out; }
+  @keyframes flashGo{ 0%{opacity:0} 18%{opacity:1} 100%{opacity:0} }
+
+  .mute-btn{
+    position:fixed; top:14px; right:14px; z-index:80; width:44px; height:44px; border-radius:50%;
+    border:1px solid rgba(242,201,76,.5); background:rgba(42,10,10,.6); color:#ffe9b0; font-size:19px; cursor:pointer;
+    backdrop-filter:blur(4px); transition:transform .15s;
+  }
+  .mute-btn:hover{ transform:scale(1.1); }
+
+  footer{ position:relative; z-index:10; margin-top:auto; padding:14px; font-size:12px; letter-spacing:.3em; color:rgba(255,248,231,.4); text-indent:.3em; }
+
+  @media (max-width:420px){
+    .lantern.l3{ display:none; }
+    .card-body{ padding:16px 16px 0; }
+    .yiji{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+  <div class="lantern l1">🏮</div>
+  <div class="lantern l2">🏮</div>
+  <div class="lantern l3">🏮</div>
+  <div class="vignette"></div>
+  <div class="flash" id="flash"></div>
+  <button class="mute-btn" id="muteBtn" title="音效开关">🔊</button>
+
+  <main class="stage">
+    <header>
+      <div class="seal-head">食</div>
+      <h1>明天吃什么</h1>
+      <div class="subtitle">美 食 灵 签</div>
+      <div class="date-line" id="dateLine"></div>
+    </header>
+
+    <div class="tube-area">
+      <div class="tube" id="tube">
+        <div class="tube-rim"></div>
+        <div class="stick" style="--r:-9deg; left:22px;  height:62px; --d:0s"></div>
+        <div class="stick" style="--r:-5deg; left:38px;  height:74px; --d:.05s"></div>
+        <div class="stick" style="--r:-2deg; left:54px;  height:66px; --d:.1s"></div>
+        <div class="stick" style="--r:1deg;  left:70px;  height:78px; --d:.02s"></div>
+        <div class="stick" style="--r:4deg;  left:86px;  height:68px; --d:.08s"></div>
+        <div class="stick" style="--r:7deg;  left:102px; height:75px; --d:.04s"></div>
+        <div class="stick" style="--r:10deg; left:118px; height:64px; --d:.09s"></div>
+        <div class="tube-body"></div>
+        <div class="base-shadow"></div>
+      </div>
+      <div class="hint" id="hint">诚心一念 · 轻摇食签筒</div>
+      <button class="draw-btn" id="drawBtn">🎋 开始抽签</button>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card" id="card"></div>
+    </div>
+  </main>
+
+  <footer>心诚则灵 · 抽到就吃</footer>
+
+<script>
+/* ================= 签库 ================= */
+const DISHES = [
+  { n:"红烧肉", e:"🍖", o:"中华 · 家常", lv:"上上签", luck:"红红火火，肥而不腻",
+    why:["色泽红亮油润，预告新日子红红火火、步步生光","三层五花肥瘦相间，象征生活层次丰盈有滋味","慢火细炖两小时，好味道值得被认真对待"] },
+  { n:"老北京铜锅涮肉", e:"🍲", o:"中华 · 京味", lv:"上签", luck:"铜锅翻滚，好运翻腾",
+    why:["清水一盏、葱姜二三，越简单越考验真底气","手切鲜羊肉七上八下，入口即化","天凉了，没有什么是涮肉解决不了的"] },
+  { n:"重庆火锅", e:"🍲", o:"中华 · 川渝", lv:"上上签", luck:"红汤翻滚，鸿运当头",
+    why:["九宫格里乾坤大，毛肚鸭肠各有节拍","围炉而坐，人气财气一起沸腾","选择困难症的终极解法，煮就完了"] },
+  { n:"北京烤鸭", e:"🦆", o:"中华 · 京味", lv:"上上签", luck:"金鸭飘香，富贵满堂",
+    why:["枣红油亮，片片都是三年功夫","饼皮一卷、甜面酱一点，入口即高潮","宴请级硬菜，明天在家也值得隆重"] },
+  { n:"德式脆皮猪肘", e:"🍖", o:"德国 · 巴伐利亚", lv:"上上签", luck:"皮脆肉酥，厚福厚禄",
+    why:["脆皮一敲咔嚓，是福气落地的脆响","腌制慢烤八小时，慢工才出厚福","配黑啤一杯，豪迈值直接拉满"] },
+  { n:"日式寿喜烧", e:"🍲", o:"日本 · 关西", lv:"上上签", luck:"甜酱滚金，和气生财",
+    why:["牛油擦锅的瞬间，香气先道声欢迎","牛肉蘸生蛋液，柔滑得像被好运包住","围锅共食，和气自然生财"] },
+  { n:"海南鸡饭", e:"🍗", o:"新加坡 · 南洋", lv:"上上签", luck:"鸡鸣报喜，饭香纳福",
+    why:["白切鸡嫩滑，功夫全在冰火之间","鸡油饭粒粒喷香，连米都沾了光","三色蘸酱齐上，酸甜辣一路通畅"] },
+
+  { n:"手工饺子", e:"🥟", o:"中华 · 北方", lv:"上签", luck:"更岁交子，招财进宝",
+    why:["形似元宝，一口一个得财","皮薄馅大，包容天下好料","包的是饺子，捏的是福气"] },
+  { n:"糖醋排骨", e:"🍖", o:"中华 · 江南", lv:"上签", luck:"甜中带酸，苦尽甘来",
+    why:["酸甜交织像极了生活，收尾总归是甜","外层挂汁晶莹，好运闪闪发亮","骨头边的肉最香，好事总在身边"] },
+  { n:"冬阴功汤", e:"🍤", o:"泰国 · 泰南", lv:"上签", luck:"酸辣开胃，好运开路",
+    why:["香茅南姜联手，香气先声夺人","大虾饱满挺立，鸿运当头","一口酸辣下肚，困顿全消"] },
+  { n:"寿司", e:"🍣", o:"日本 · 江户", lv:"上签", luck:"一口一个，事事顺手",
+    why:["醋饭温润衬得鱼生更鲜，如贵人在侧","手握的力度，是刚刚好的分寸感","一口一个，烦恼没有下嘴的地方"] },
+  { n:"日式豚骨拉面", e:"🍜", o:"日本 · 博多", lv:"上签", luck:"汤浓面直，前程似锦",
+    why:["豚骨熬到奶白，是时间给的答案","叉烧肥瘦相间，是生活的张弛有度","嘶溜一声，压力随面而去"] },
+  { n:"韩式炸鸡", e:"🍗", o:"韩国 · 首尔", lv:"上签", luck:"外酥里嫩，喜事临门",
+    why:["双重油炸的酥脆，是双倍的快乐","甜辣酱裹住好运，一口一个准","配冰啤一杯，明天就是小庆典"] },
+  { n:"披萨", e:"🍕", o:"意大利 · 那不勒斯", lv:"上签", luck:"团团圆圆，阖家团圆",
+    why:["面饼托底、芝士拉丝，拉的是牵挂","万物皆可配，选择绝对自由","切一块分给同事，人缘加一"] },
+  { n:"西班牙海鲜饭", e:"🥘", o:"西班牙 · 瓦伦西亚", lv:"上签", luck:"藏红花开，黄金满锅",
+    why:["藏红花染出的金黄，是锅里的小太阳","海鲜铺满锅底，是大海的馈赠","平底锅直接上桌，共享是最高级的浪漫"] },
+  { n:"过桥米线", e:"🍜", o:"中华 · 云南", lv:"上签", luck:"汤鲜桥暖，一路顺风",
+    why:["滚汤封油，温度先替你到位","生肉过桥成宴，仪式感天花板","十几种配料，生活也该这么丰盛"] },
+  { n:"酸汤鱼", e:"🐟", o:"中华 · 黔味", lv:"上签", luck:"酸汤开胃，年年有余",
+    why:["毛辣果发酵的酸，是山野的灵气","鱼片滑嫩，如鱼得水","汤都能喝三碗，余兴不减"] },
+  { n:"提拉米苏", e:"🍰", o:"意大利 · 威尼托", lv:"上签", luck:"把我提走，把霉运带走",
+    why:["名字就是甜蜜的暗示：带我走","马斯卡彭绵密，像被轻轻照顾","可可粉一撒，苦后回甘"] },
+  { n:"石锅拌饭", e:"🍲", o:"韩国 · 全州", lv:"上签", luck:"石锅滚烫，热情滚烫",
+    why:["锅底锅巴是隐藏款惊喜","五彩配菜，是五谷丰登的小彩蛋","拌开的那一刻，运势也拌匀了"] },
+  { n:"黑芝麻汤圆", e:"🍡", o:"中华 · 江南", lv:"上签", luck:"圆圆满满，甜甜蜜蜜",
+    why:["糯米团子滚的是圆，兜的是圆满","黑芝麻馅流心，日子也会流甜","冬至元宵都吃它，明天吃也不亏"] },
+  { n:"椰子鸡", e:"🥥", o:"海南 · 粤式", lv:"上签", luck:"椰香清甜，岁月静好",
+    why:["椰青水直接做汤，清甜不加一粒糖","文昌鸡皮脆肉嫩，鸡事顺利","先喝汤再涮菜，是海南的待客之道"] },
+  { n:"芒果糯米饭", e:"🥭", o:"泰国 · 曼谷", lv:"上签", luck:"芒着幸福，甜糯连连",
+    why:["芒果熟到流心，是热带给的糖","椰浆一浇，糯米香到眯眼","颜色都在庆祝，明天心情先甜"] },
+
+  { n:"小笼包", e:"🧆", o:"中华 · 江南", lv:"中吉", luck:"一口汤汁，福气满溢",
+    why:["轻轻提、慢慢移，吃法本身就是仪式","汤汁滚烫鲜甜，一口爆浆","蟹粉一拌，秋天春天都值了"] },
+  { n:"兰州牛肉面", e:"🍜", o:"中华 · 西北", lv:"中吉", luck:"一清二白，长长久久",
+    why:["一清二白三红四绿五黄，样样周全","面条顺溜，寓意诸事顺遂","清晨一碗下肚，唤醒一整天的精神"] },
+  { n:"麻婆豆腐", e:"🌶️", o:"中华 · 川味", lv:"中吉", luck:"麻辣滚烫，热情高涨",
+    why:["麻辣烫嫩，正是生活该有的热度","花椒的酥麻，让快乐打个激灵","下饭王者，三碗米饭只是起步"] },
+  { n:"广式煲仔饭", e:"🍚", o:"中华 · 粤味", lv:"中吉", luck:"锅巴金黄，金屋藏香",
+    why:["揭盖那一刻，香气嘭地炸开","锅巴焦香酥脆，咬一口咔嚓作响","一锅到底，暖胃更暖心"] },
+  { n:"鲜虾肠粉", e:"🥡", o:"中华 · 粤味", lv:"中吉", luck:"粉皮薄透，心境通透",
+    why:["米浆一舀一蒸，是三秒钟的禅意","酱油一淋，平淡里透出光","早餐来一份，一整天都滑顺"] },
+  { n:"柳州螺蛳粉", e:"🐌", o:"中华 · 柳州", lv:"中吉", luck:"闻着上头，吃着上运",
+    why:["酸笋的臭，是香到骨子里的前奏","红油一浮，诸事顺畅","爱它的人，明天都会爱得很坚定"] },
+  { n:"重庆小面", e:"🍜", o:"中华 · 渝味", lv:"中吉", luck:"麻辣鲜香，逢凶化吉",
+    why:["山城人的续命水，早中晚都想来一碗","花椒海椒双打，运气跟着上头","芽菜肉末一撒，香到邻居敲门"] },
+  { n:"腊汁肉夹馍", e:"🥙", o:"中华 · 三秦", lv:"中吉", luck:"肉夹万事，馍兜百福",
+    why:["白吉馍的酥配腊汁肉的糯，绝配天成","一手抓着吃，福气顺着手心进来","顶饱抗饿，明天精力满格"] },
+  { n:"日式天妇罗", e:"🍤", o:"日本 · 江户", lv:"中吉", luck:"酥衣一裹，锦上添花",
+    why:["面衣薄如蝉翼，酥到心尖","炸得刚好的食物，是有分寸的快乐","趁热咬开，鲜气在口中放烟花"] },
+  { n:"日式咖喱饭", e:"🍛", o:"日本 · 关西", lv:"中吉", luck:"浓稠绵密，温情满满",
+    why:["咖喱的温柔，是把所有食材都照顾好","土豆炖到绵软，心也跟着软下来","浇在饭上那一刻，仪式感拉满"] },
+  { n:"汉堡", e:"🍔", o:"美国 · 纽约", lv:"中吉", luck:"层层叠叠，步步高升",
+    why:["肉饼芝士生菜层层叠，事业也层层高","一只手拿住，另一只手去够明天","双层的，快乐也该是双层的"] },
+  { n:"印度黄油咖喱", e:"🍛", o:"印度 · 旁遮普", lv:"中吉", luck:"香料交响，运势高涨",
+    why:["几十种香料合奏，是味觉的丝绸之路","越炖越浓，好运越攒越厚","配烤饼蘸着吃，连汤汁都不许剩"] },
+  { n:"法式可丽饼", e:"🥞", o:"法国 · 布列塔尼", lv:"中吉", luck:"薄如心意，甜如运气",
+    why:["面糊一摊一翻，是街头的手艺美学","焦糖香蕉，是巴黎街角的温柔","甜口咸口，明天都有甜"] },
+  { n:"土耳其烤肉卷", e:"🌯", o:"土耳其 · 伊斯坦布尔", lv:"中吉", luck:"肉旋而下，福随之来",
+    why:["炭火旋出的肉，边焦边嫩","卷饼一裹，一手掌握全世界","酸奶酱一淋，清爽刚好"] },
+  { n:"黄焖鸡米饭", e:"🍗", o:"中华 · 鲁味", lv:"中吉", luck:"黄焖浓香，金玉满堂",
+    why:["酱香焖进鸡块，米饭是灵魂搭档","砂锅端上来还咕嘟着，诚意冒泡","一份管饱，是稳稳当当的幸福"] },
+  { n:"南京盐水鸭", e:"🦆", o:"中华 · 金陵", lv:"中吉", luck:"皮白肉嫩，清雅有福",
+    why:["桂花鸭的桂花不是配料，是时令的勋章","咸鲜温润，越嚼越有滋味","一座城的体面，一只鸭就足够"] },
+  { n:"舒芙蕾松饼", e:"🥞", o:"日本 · 原宿", lv:"中吉", luck:"蓬松高耸，步步高升",
+    why:["出炉三分钟限时赏味，快乐要及时","叉子一压会呼吸，可爱到不舍得吃","蛋香轻盈，像给明天一个拥抱"] },
+
+  { n:"蛋炒饭", e:"🍚", o:"中华 · 家常", lv:"小吉", luck:"金粒银丝，粒粒生财",
+    why:["金包银的蛋液，把平凡做成神奇","隔夜饭的反杀，证明食材从不落俗","最简单，也最考验真功夫"] },
+  { n:"天津煎饼果子", e:"🥞", o:"中华 · 天津", lv:"小吉", luck:"一套成双，好运成对",
+    why:["绿豆面香混着蛋香，是清晨最踏实的快乐","薄脆一咬咔嚓，烦恼碎一地","加蛋加肠，明天可以富有一点"] },
+  { n:"胡辣汤", e:"🌶️", o:"中华 · 中原", lv:"小吉", luck:"一口入魂，精神百倍",
+    why:["胡椒的辛香，把赖床的魂叫回来","牛肉粒配面筋，越嚼越有劲","配一根油条，是中原人的浪漫"] },
+  { n:"墨西哥塔可", e:"🌮", o:"墨西哥 · 墨西哥城", lv:"小吉", luck:"一卷包万象，越吃越敞亮",
+    why:["玉米饼卷住整个世界的热情","酸奶油一挤，清爽解腻","脆壳一咬，开心碎在嘴里"] },
+  { n:"越南牛肉河粉", e:"🍜", o:"越南 · 河内", lv:"小吉", luck:"汤清味长，细水长流",
+    why:["牛骨汤熬到清亮，是低调的深厚","九层塔与青柠，把清新撒进汤里","清晨一碗，神清气爽"] },
+  { n:"英式炸鱼薯条", e:"🐟", o:"英国 · 伦敦", lv:"小吉", luck:"外酥里嫩，稳扎稳打",
+    why:["酥壳锁住鱼汁，是内敛的鲜美","粗薯扎实，是踏实的快乐","配一句 cheers，明天请多指教"] },
+  { n:"章鱼烧", e:"🐙", o:"日本 · 大阪", lv:"小吉", luck:"圆润饱满，团团圆圆",
+    why:["面糊在铁板上转啊转，转出圆满","木鱼花跳舞，是给嘴巴的动画","一颗一个，停不下的是好运"] },
+  { n:"美式松饼", e:"🥞", o:"美国 · 布鲁克林", lv:"小吉", luck:"层层松软，步步轻松",
+    why:["枫糖浆缓缓流下，是慢生活的仪式感","黄油融化的一刻，心也跟着软了","brunch 的松弛感，明天值得拥有"] },
+  { n:"长沙臭豆腐", e:"🍢", o:"中华 · 湘味", lv:"小吉", luck:"闻着够劲，吃着够香",
+    why:["外焦里嫩，是豆腐的反差萌","浇上蒜汁辣酱，香到行人注目","敢于爱的人，运气不会差"] },
+];
+
+const LEVEL_META = {
+  "上上签": { pill:"🏆 上上签", note:"天 选 之 味", ssr:true  },
+  "上签":   { pill:"✨ 上签",   note:"人 气 之 选", ssr:false },
+  "中吉":   { pill:"🌿 中吉",   note:"踏 实 之 味", ssr:false },
+  "小吉":   { pill:"🍃 小吉",   note:"清 新 之 味", ssr:false },
+};
+const YI_LIST  = ["明日就吃","约上饭搭子","加个蛋","多点一碗饭","趁热吃","配冰镇饮料","拍照存证","加辣加码"];
+const JI_LIST  = ["犹豫不决","拍照半小时","减肥明天再说","独自吃完","点外卖凑合","边走边吃","留到后天"];
+
+/* ================= 音效（Web Audio 合成） ================= */
+let audioCtx = null, muted = false;
+function ensureCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freq, dur, type, vol, delay){
+  const t = audioCtx.currentTime + (delay || 0);
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseBurst(dur, freq, vol, delay){
+  const t = audioCtx.currentTime + (delay || 0);
+  const len = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.1;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f).connect(g).connect(audioCtx.destination);
+  src.start(t);
+}
+function playRattle(){
+  for(let i = 0; i < 7; i++) noiseBurst(0.07, 1100 + i * 380, 0.11, i * 0.16);
+}
+function playReveal(ssr){
+  const scale = [523.25, 587.33, 659.25, 783.99, 1046.5];
+  scale.forEach((f, i) => tone(f, 0.55, "triangle", 0.13, i * 0.085));
+  const base = ssr ? 98 : 130.8;
+  [1, 1.5, 2.02].forEach((m, i) => tone(base * m, 2.2 - i * 0.4, "sine", (ssr ? 0.22 : 0.14) / (i + 1), 0.05));
+  if(ssr) noiseBurst(0.5, 3200, 0.08, 0.1);
+}
+
+/* ================= 抽签逻辑 ================= */
+const tube = document.getElementById("tube");
+const hint = document.getElementById("hint");
+const card = document.getElementById("card");
+const drawBtn = document.getElementById("drawBtn");
+const flash = document.getElementById("flash");
+const muteBtn = document.getElementById("muteBtn");
+
+let drawing = false, drawCount = 0, lastDish = null;
+
+function pickDish(){
+  const r = Math.random();
+  const lv = r < 0.125 ? "上上签" : r < 0.45 ? "上签" : r < 0.825 ? "中吉" : "小吉";
+  let pool = DISHES.filter(d => d.lv === lv && d.n !== (lastDish && lastDish.n));
+  if(!pool.length) pool = DISHES.filter(d => d.lv === lv);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function flyStick(emoji){
+  const el = document.createElement("div");
+  el.className = "fly-stick";
+  el.textContent = emoji;
+  tube.appendChild(el);
+  setTimeout(() => el.remove(), 750);
+}
+
+function showCard(dish){
+  const meta = LEVEL_META[dish.lv];
+  const yi = YI_LIST[Math.floor(Math.random() * YI_LIST.length)];
+  const ji = JI_LIST[Math.floor(Math.random() * JI_LIST.length)];
+  card.className = "card" + (meta.ssr ? " ssr" : "");
+  card.innerHTML =
+    '<div class="card-band"><span class="lvl-pill">' + meta.pill + '</span><span class="lvl-note">' + meta.note + '</span></div>' +
+    '<div class="card-body">' +
+      '<div class="dish-emoji">' + dish.e + '</div>' +
+      '<h2 class="dish-name">' + dish.n + '</h2>' +
+      '<div class="dish-origin">' + dish.o + '</div>' +
+      '<div class="sect"><div class="sect-label">食 运 签 名</div><div class="luck-text">「' + dish.luck + '」</div></div>' +
+      '<div class="sect"><div class="sect-label">推 荐 理 由</div><ul class="why-list">' +
+        dish.why.map(w => '<li>' + w + '</li>').join("") +
+      '</ul></div>' +
+      '<div class="yiji"><span class="yi">宜 · ' + yi + '</span><span class="ji">忌 · ' + ji + '</span></div>' +
+    '</div>' +
+    '<div class="seal">食</div>';
+  requestAnimationFrame(() => {
+    card.classList.add("show");
+    setTimeout(() => card.querySelector(".seal").classList.add("stamped"), 50);
+  });
+}
+
+function confetti(ssr){
+  const emojis = ["🍜","🍕","🍣","🌮","🍔","🍩","🥟","🍲","🍰","🍗","🍡","✨","🎉","🍖","🍤"];
+  const colors = ["#e74c3c","#f2c94c","#e67e22","#27ae60","#fff8e7","#c0392b"];
+  const n = ssr ? 90 : 45;
+  for(let i = 0; i < n; i++){
+    const el = document.createElement("div");
+    el.className = "confetti";
+    const isEmoji = Math.random() < 0.45;
+    if(isEmoji){
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.fontSize = (18 + Math.random() * 22) + "px";
+    } else {
+      el.style.width = (7 + Math.random() * 8) + "px";
+      el.style.height = (10 + Math.random() * 12) + "px";
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    }
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.animationDuration = (2.2 + Math.random() * 2.4) + "s";
+    el.style.animationDelay = (Math.random() * 0.5) + "s";
+    document.body.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+}
+
+function doDraw(){
+  if(drawing) return;
+  drawing = true;
+  ensureCtx();
+  if(!muted) playRattle();
+  if(card.classList.contains("show")) card.classList.remove("show");
+  tube.classList.add("shaking");
+  hint.textContent = "筒中乾坤 · 正在摇签…";
+  drawBtn.disabled = true;
+  drawBtn.textContent = "🎋 摇签中…";
+
+  setTimeout(() => {
+    tube.classList.remove("shaking");
+    const dish = pickDish();
+    lastDish = dish;
+    const meta = LEVEL_META[dish.lv];
+    flyStick(dish.e);
+    setTimeout(() => {
+      showCard(dish);
+      if(!muted) playReveal(meta.ssr);
+      confetti(meta.ssr);
+      if(meta.ssr){
+        flash.classList.remove("go");
+        void flash.offsetWidth;
+        flash.classList.add("go");
+      }
+      drawCount++;
+      hint.textContent = "第 " + drawCount + " 签 · 此签已定，明天就吃它";
+      drawBtn.disabled = false;
+      drawBtn.textContent = "🎋 再抽一签";
+      drawing = false;
+    }, 620);
+  }, 1500);
+}
+
+/* ================= 背景漂浮 ================= */
+(function floaties(){
+  const pool = ["🍜","🍕","🍣","🌮","🍔","🍩","🥟","🍲","🍱","🍰","🍡","🍗","🍤","🍖","🥞","🍛"];
+  for(let i = 0; i < 14; i++){
+    const el = document.createElement("div");
+    el.className = "floaty";
+    el.textContent = pool[Math.floor(Math.random() * pool.length)];
+    el.style.left = Math.random() * 96 + "vw";
+    el.style.fontSize = (22 + Math.random() * 30) + "px";
+    el.style.animationDuration = (16 + Math.random() * 22) + "s";
+    el.style.animationDelay = (-Math.random() * 30) + "s";
+    document.body.appendChild(el);
+  }
+})();
+
+/* ================= 事件 ================= */
+drawBtn.addEventListener("click", doDraw);
+muteBtn.addEventListener("click", () => {
+  muted = !muted;
+  muteBtn.textContent = muted ? "🔇" : "🔊";
+});
+document.addEventListener("keydown", e => {
+  if(e.code === "Space" || e.code === "Enter"){
+    if(e.target === muteBtn) return;
+    e.preventDefault();
+    doDraw();
+  }
+});
+
+const now = new Date();
+document.getElementById("dateLine").textContent =
+  "📅 " + now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日 · 宜觅食";
+</script>
+</body>
+</html>
